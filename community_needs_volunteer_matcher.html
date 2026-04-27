@@ -1,0 +1,776 @@
+
+<h2 class="sr-only">CommunityPulse — Community Needs Intelligence & Volunteer Matching System</h2>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--ink:#0f0f0f;--ink2:#3a3a3a;--ink3:#6b6b6b;--ink4:#a0a0a0;
+--surface:#ffffff;--surface2:#f5f4f0;--surface3:#edece7;
+--accent:#1a472a;--accent2:#2d6a4f;--accentlt:#e8f5e9;
+--red:#c0392b;--redlt:#fdf0ee;
+--amber:#b7600a;--amberlt:#fef6ed;
+--blue:#1565c0;--bluelt:#e3f2fd;
+--purple:#5e35b1;--purplt:#ede7f6;
+--teal:#00695c;--teallt:#e0f2f1;
+--border:#e0dfd8;--border2:#cccbc4;
+--radius:10px;--radius2:16px;--radius3:24px;
+}
+body{font-family:'Syne',sans-serif;background:var(--surface2);color:var(--ink);min-height:100vh}
+.app{display:flex;flex-direction:column;min-height:100vh}
+/* NAV */
+.nav{background:var(--accent);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.nav-brand{font-size:20px;font-weight:800;color:#fff;letter-spacing:-0.5px}
+.nav-brand span{color:#a5d6a7}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{background:transparent;border:none;color:rgba(255,255,255,0.65);font-family:'Syne',sans-serif;font-size:13px;font-weight:500;padding:6px 14px;border-radius:20px;cursor:pointer;transition:all .2s}
+.nav-tab.active,.nav-tab:hover{background:rgba(255,255,255,.15);color:#fff}
+.nav-right{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.7)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#4caf50;display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+/* PAGES */
+.page{display:none;padding:2rem;max-width:1200px;margin:0 auto;width:100%}
+.page.active{display:block}
+/* DASHBOARD */
+.dash-header{margin-bottom:2rem}
+.dash-header h1{font-size:28px;font-weight:800;letter-spacing:-1px;color:var(--ink)}
+.dash-header p{color:var(--ink3);font-size:14px;margin-top:4px}
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:2rem}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:1.25rem;position:relative;overflow:hidden}
+.metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.metric-card.red::before{background:var(--red)}
+.metric-card.amber::before{background:#e67e22}
+.metric-card.green::before{background:var(--accent2)}
+.metric-card.blue::before{background:var(--blue)}
+.metric-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.metric-val{font-family:'Space Mono',monospace;font-size:32px;font-weight:700;color:var(--ink);line-height:1}
+.metric-sub{font-size:12px;color:var(--ink4);margin-top:6px}
+.metric-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:6px}
+.metric-badge.up{background:#e8f5e9;color:var(--accent)}
+.metric-badge.dn{background:var(--redlt);color:var(--red)}
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:2rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:1.5rem}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.card-title{font-size:15px;font-weight:700;color:var(--ink)}
+.card-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--redlt);color:var(--red)}
+/* NEED ITEMS */
+.need-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .2s}
+.need-item:last-child{border-bottom:none}
+.need-item:hover{background:var(--surface2);margin:0 -1.5rem;padding:12px 1.5rem;border-radius:8px;border-bottom:1px solid transparent}
+.need-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.need-icon.critical{background:var(--redlt)}
+.need-icon.high{background:var(--amberlt)}
+.need-icon.medium{background:var(--bluelt)}
+.need-icon.low{background:var(--accentlt)}
+.need-info{flex:1}
+.need-name{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.need-loc{font-size:12px;color:var(--ink3)}
+.need-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.urgency-pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em}
+.urgency-pill.critical{background:var(--redlt);color:var(--red)}
+.urgency-pill.high{background:var(--amberlt);color:var(--amber)}
+.urgency-pill.medium{background:var(--bluelt);color:var(--blue)}
+.urgency-pill.low{background:var(--accentlt);color:var(--accent)}
+.need-count{font-family:'Space Mono',monospace;font-size:12px;color:var(--ink3)}
+/* ACTIVITY */
+.activity-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.act-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.act-text{font-size:13px;color:var(--ink2);line-height:1.5}
+.act-time{font-size:11px;color:var(--ink4);margin-top:2px}
+/* AREA BREAKDOWN */
+.area-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:2rem}
+.area-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;cursor:pointer;transition:all .2s}
+.area-card:hover{border-color:var(--accent2);transform:translateY(-2px)}
+.area-name{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.area-bar-wrap{background:var(--surface3);border-radius:4px;height:6px;margin-bottom:6px}
+.area-bar{height:6px;border-radius:4px;background:var(--accent2)}
+.area-bar.red{background:var(--red)}
+.area-bar.amber{background:#e67e22}
+.area-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--ink4)}
+/* SURVEYS PAGE */
+.survey-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:2rem}
+.survey-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:1.5rem}
+.survey-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem}
+.survey-title{font-size:15px;font-weight:700;color:var(--ink)}
+.survey-org{font-size:12px;color:var(--ink3);margin-top:2px}
+.status-pill{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase}
+.status-pill.active{background:var(--accentlt);color:var(--accent)}
+.status-pill.pending{background:var(--amberlt);color:var(--amber)}
+.status-pill.done{background:var(--surface3);color:var(--ink4)}
+.survey-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.sstat{text-align:center;padding:10px;background:var(--surface2);border-radius:8px}
+.sstat-val{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--ink)}
+.sstat-lab{font-size:10px;color:var(--ink4);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--surface3);color:var(--ink3);font-weight:600}
+/* UPLOAD FORM */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--radius2);padding:3rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface);margin-bottom:2rem}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent2);background:var(--accentlt)}
+.upload-icon{font-size:48px;margin-bottom:1rem}
+.upload-text{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.upload-sub{font-size:13px;color:var(--ink3)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:12px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em}
+.form-group input,.form-group select,.form-group textarea{font-family:'Syne',sans-serif;font-size:14px;border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;background:var(--surface);color:var(--ink);transition:border .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent2)}
+.btn{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;padding:10px 22px;border-radius:var(--radius);border:none;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-outline{background:transparent;color:var(--ink);border:1px solid var(--border2)}
+.btn-outline:hover{background:var(--surface2)}
+/* VOLUNTEERS */
+.vol-controls{display:flex;gap:12px;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center}
+.search-box{flex:1;min-width:200px;position:relative}
+.search-box input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--border);border-radius:var(--radius);font-family:'Syne',sans-serif;font-size:14px;background:var(--surface);color:var(--ink)}
+.search-box::before{content:'⌕';position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink4);font-size:16px}
+.vol-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.vol-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:1.25rem;transition:all .2s}
+.vol-card:hover{border-color:var(--accent2);box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.vol-card.matched{border-color:var(--accent2);background:linear-gradient(135deg,#fff,var(--accentlt))}
+.vol-avatar{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;margin-bottom:12px}
+.vol-name{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.vol-loc{font-size:12px;color:var(--ink3);margin-bottom:10px}
+.skill-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.skill-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--surface3);color:var(--ink3)}
+.vol-footer{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border)}
+.avail-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.avail-dot.yes{background:#4caf50}
+.avail-dot.busy{background:#e67e22}
+.match-score{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:var(--accent)}
+/* ANALYTICS */
+.chart-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-bottom:2rem}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:1.5rem}
+.chart-wrap{position:relative;width:100%}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.5rem}
+.filter-chip{font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;border:1px solid var(--border2);background:var(--surface);cursor:pointer;color:var(--ink3);transition:all .2s}
+.filter-chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* MATCH ENGINE */
+.match-panel{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.match-left,.match-right{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:1.5rem}
+.match-step{display:flex;align-items:flex-start;gap:14px;margin-bottom:1.5rem}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-text{font-size:14px;color:var(--ink2);line-height:1.6}
+.step-text strong{color:var(--ink);font-weight:700}
+.match-result{background:var(--accentlt);border:1px solid #a5d6a7;border-radius:var(--radius);padding:1rem;margin-top:1rem}
+.match-res-title{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:8px}
+.match-pair{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.match-pair:last-child{border-bottom:none}
+.match-pair-name{font-size:13px;font-weight:600;color:var(--ink);flex:1}
+.match-pair-score{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:var(--accent2)}
+.match-pair-bar{flex:1;height:4px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.match-pair-fill{height:100%;border-radius:2px;background:var(--accent2)}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--accent);color:#fff;padding:12px 20px;border-radius:var(--radius);font-size:14px;font-weight:600;z-index:9999;opacity:0;transform:translateY(20px);transition:all .4s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+/* RESPONSIVE */
+@media(max-width:700px){
+.metrics-row{grid-template-columns:1fr 1fr}
+.two-col,.chart-grid,.match-panel{grid-template-columns:1fr}
+.vol-grid,.area-row,.survey-grid{grid-template-columns:1fr}
+.form-row{grid-template-columns:1fr}
+}
+</style>
+
+<div class="app">
+<nav class="nav">
+  <div class="nav-brand">Community<span>Pulse</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button class="nav-tab" onclick="showPage('surveys',this)">Surveys & Data</button>
+    <button class="nav-tab" onclick="showPage('volunteers',this)">Volunteers</button>
+    <button class="nav-tab" onclick="showPage('analytics',this)">Analytics</button>
+    <button class="nav-tab" onclick="showPage('match',this)">Match Engine</button>
+  </div>
+  <div class="nav-right">
+    <span class="live-dot"></span> Live
+  </div>
+</nav>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="page active" id="page-dashboard">
+  <div class="dash-header">
+    <h1>Community Needs Intelligence</h1>
+    <p>Real-time aggregation of field reports, surveys & urgent local needs — Ludhiana District</p>
+  </div>
+
+  <div class="metrics-row">
+    <div class="metric-card red">
+      <div class="metric-label">Critical Needs</div>
+      <div class="metric-val" id="m-critical">14</div>
+      <div class="metric-sub">Active unmet needs</div>
+      <span class="metric-badge up">↑ 3 new today</span>
+    </div>
+    <div class="metric-card amber">
+      <div class="metric-label">Surveys Collected</div>
+      <div class="metric-val" id="m-surveys">247</div>
+      <div class="metric-sub">Across 8 NGOs</div>
+      <span class="metric-badge up">↑ 22 this week</span>
+    </div>
+    <div class="metric-card green">
+      <div class="metric-label">Volunteers Ready</div>
+      <div class="metric-val" id="m-vols">89</div>
+      <div class="metric-sub">Available now</div>
+      <span class="metric-badge up">↑ 12 new</span>
+    </div>
+    <div class="metric-card blue">
+      <div class="metric-label">Match Rate</div>
+      <div class="metric-val" id="m-match">78<span style="font-size:18px">%</span></div>
+      <div class="metric-sub">Needs fulfilled</div>
+      <span class="metric-badge up">↑ 5% vs last month</span>
+    </div>
+  </div>
+
+  <!-- AREA HEATMAP -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-head">
+      <div class="card-title">Area-wise Need Intensity Map</div>
+      <span class="card-badge">Live</span>
+    </div>
+    <div class="area-row">
+      <div class="area-card" onclick="showPage('analytics',document.querySelectorAll('.nav-tab')[3])">
+        <div class="area-name">Sahnewal</div>
+        <div class="area-bar-wrap"><div class="area-bar red" style="width:92%"></div></div>
+        <div class="area-meta"><span>92% urgent</span><span>31 needs</span></div>
+      </div>
+      <div class="area-card" onclick="showPage('analytics',document.querySelectorAll('.nav-tab')[3])">
+        <div class="area-name">Focal Point</div>
+        <div class="area-bar-wrap"><div class="area-bar red" style="width:85%"></div></div>
+        <div class="area-meta"><span>85% urgent</span><span>28 needs</span></div>
+      </div>
+      <div class="area-card" onclick="showPage('analytics',document.querySelectorAll('.nav-tab')[3])">
+        <div class="area-name">Shimlapuri</div>
+        <div class="area-bar-wrap"><div class="area-bar amber" style="width:71%"></div></div>
+        <div class="area-meta"><span>71% high</span><span>22 needs</span></div>
+      </div>
+      <div class="area-card">
+        <div class="area-name">Dugri</div>
+        <div class="area-bar-wrap"><div class="area-bar amber" style="width:60%"></div></div>
+        <div class="area-meta"><span>60% high</span><span>19 needs</span></div>
+      </div>
+      <div class="area-card">
+        <div class="area-name">Gill Road</div>
+        <div class="area-bar-wrap"><div class="area-bar" style="width:44%"></div></div>
+        <div class="area-meta"><span>44% medium</span><span>14 needs</span></div>
+      </div>
+      <div class="area-card">
+        <div class="area-name">Model Town</div>
+        <div class="area-bar-wrap"><div class="area-bar" style="width:30%"></div></div>
+        <div class="area-meta"><span>30% low</span><span>9 needs</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Most Urgent Community Needs</div>
+        <span class="card-badge">14 critical</span>
+      </div>
+      <div id="needs-list">
+        <div class="need-item" onclick="showPage('match',document.querySelectorAll('.nav-tab')[4])">
+          <div class="need-icon critical">🏥</div>
+          <div class="need-info">
+            <div class="need-name">Medical Camp — Diabetic Screening</div>
+            <div class="need-loc">Sahnewal · Reported by Seva Sangh NGO · 3 surveys</div>
+          </div>
+          <div class="need-right">
+            <span class="urgency-pill critical">Critical</span>
+            <span class="need-count">620 people</span>
+          </div>
+        </div>
+        <div class="need-item" onclick="showPage('match',document.querySelectorAll('.nav-tab')[4])">
+          <div class="need-icon critical">💧</div>
+          <div class="need-info">
+            <div class="need-name">Clean Water Access — Borewell Repair</div>
+            <div class="need-loc">Focal Point · Field Report · 5 surveys</div>
+          </div>
+          <div class="need-right">
+            <span class="urgency-pill critical">Critical</span>
+            <span class="need-count">1,200 people</span>
+          </div>
+        </div>
+        <div class="need-item">
+          <div class="need-icon high">📚</div>
+          <div class="need-info">
+            <div class="need-name">Education Support — Remedial Classes</div>
+            <div class="need-loc">Shimlapuri · Bright Future NGO · 7 surveys</div>
+          </div>
+          <div class="need-right">
+            <span class="urgency-pill high">High</span>
+            <span class="need-count">340 children</span>
+          </div>
+        </div>
+        <div class="need-item">
+          <div class="need-icon high">🍱</div>
+          <div class="need-info">
+            <div class="need-name">Food Distribution — Elderly Families</div>
+            <div class="need-loc">Dugri · Langar Seva Trust · 4 surveys</div>
+          </div>
+          <div class="need-right">
+            <span class="urgency-pill high">High</span>
+            <span class="need-count">180 families</span>
+          </div>
+        </div>
+        <div class="need-item">
+          <div class="need-icon medium">👩‍💼</div>
+          <div class="need-info">
+            <div class="need-name">Women Skill Training — Tailoring</div>
+            <div class="need-loc">Gill Road · Mahila Shakti · 6 surveys</div>
+          </div>
+          <div class="need-right">
+            <span class="urgency-pill medium">Medium</span>
+            <span class="need-count">95 women</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Live Activity Feed</div>
+        <span style="font-size:11px;color:var(--ink4)">Real-time</span>
+      </div>
+      <div id="activity-feed">
+        <div class="activity-item">
+          <span class="act-dot" style="background:#4caf50"></span>
+          <div>
+            <div class="act-text">Volunteer <strong>Harpreet Kaur</strong> matched to Medical Camp, Sahnewal</div>
+            <div class="act-time">2 min ago · Match score 94%</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <span class="act-dot" style="background:#e67e22"></span>
+          <div>
+            <div class="act-text">New field report submitted by <strong>Seva Sangh</strong> — 3 new needs flagged</div>
+            <div class="act-time">11 min ago · Sahnewal area</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <span class="act-dot" style="background:#1565c0"></span>
+          <div>
+            <div class="act-text">Survey batch (47 responses) imported from <strong>Bright Future NGO</strong></div>
+            <div class="act-time">28 min ago · Auto-categorized</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <span class="act-dot" style="background:#4caf50"></span>
+          <div>
+            <div class="act-text"><strong>Borewell Repair</strong> need status upgraded to Critical</div>
+            <div class="act-time">1 hr ago · AI analysis triggered</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <span class="act-dot" style="background:#9c27b0"></span>
+          <div>
+            <div class="act-text">5 new volunteers registered — <strong>Dugri & Gill Road</strong> zones</div>
+            <div class="act-time">2 hrs ago · Skills: medical, teaching</div>
+          </div>
+        </div>
+        <div class="activity-item">
+          <span class="act-dot" style="background:#e67e22"></span>
+          <div>
+            <div class="act-text">Weekly summary report auto-generated for <strong>all NGOs</strong></div>
+            <div class="act-time">5 hrs ago · 8 organizations notified</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SURVEYS ===== -->
+<div class="page" id="page-surveys">
+  <div class="dash-header">
+    <h1>Survey & Field Report Hub</h1>
+    <p>Centralize paper surveys and field reports — digitize, tag, and analyze community data</p>
+  </div>
+
+  <!-- Upload -->
+  <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')">
+    <div class="upload-icon">📋</div>
+    <div class="upload-text">Drop survey data or field report here</div>
+    <div class="upload-sub">CSV, Excel, PDF, or manual entry · Supports paper digitization</div>
+    <input type="file" id="fileInput" style="display:none" onchange="handleUpload(this)">
+  </div>
+
+  <!-- Manual entry form -->
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-head"><div class="card-title">Log New Survey / Field Report</div></div>
+    <div class="form-row">
+      <div class="form-group"><label>Organization / NGO</label><input type="text" id="org" placeholder="e.g. Seva Sangh NGO"></div>
+      <div class="form-group"><label>Area / Locality</label><select id="area"><option>Sahnewal</option><option>Focal Point</option><option>Shimlapuri</option><option>Dugri</option><option>Gill Road</option><option>Model Town</option><option>Other</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Primary Need Category</label><select id="needCat"><option>Healthcare</option><option>Education</option><option>Water & Sanitation</option><option>Food & Nutrition</option><option>Women Empowerment</option><option>Infrastructure</option><option>Livelihood</option></select></div>
+      <div class="form-group"><label>Urgency Level</label><select id="urgency"><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>People Affected (estimate)</label><input type="number" id="affected" placeholder="e.g. 500"></div>
+      <div class="form-group"><label>Survey Date</label><input type="date" id="sdate"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:1rem"><label>Description / Key Findings</label><textarea id="desc" rows="3" placeholder="Describe the community needs identified in this survey..."></textarea></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="submitSurvey()">Submit & Analyze</button>
+      <button class="btn btn-outline" onclick="clearForm()">Clear</button>
+    </div>
+  </div>
+
+  <!-- Survey Cards -->
+  <div class="card-head" style="margin-bottom:1rem;padding:0">
+    <div class="card-title" style="font-size:17px">Collected Surveys & Reports</div>
+    <span class="status-pill active">247 total</span>
+  </div>
+  <div class="survey-grid" id="surveyGrid">
+    <div class="survey-card">
+      <div class="survey-header">
+        <div><div class="survey-title">Community Health Assessment</div><div class="survey-org">Seva Sangh NGO · Sahnewal</div></div>
+        <span class="status-pill active">Active</span>
+      </div>
+      <div class="survey-stats">
+        <div class="sstat"><div class="sstat-val">87</div><div class="sstat-lab">Responses</div></div>
+        <div class="sstat"><div class="sstat-val">620</div><div class="sstat-lab">Affected</div></div>
+        <div class="sstat"><div class="sstat-val" style="color:var(--red)">Crit</div><div class="sstat-lab">Urgency</div></div>
+      </div>
+      <div class="tag-list"><span class="tag">Healthcare</span><span class="tag">Diabetes</span><span class="tag">Screening</span></div>
+    </div>
+    <div class="survey-card">
+      <div class="survey-header">
+        <div><div class="survey-title">Water Quality Field Report</div><div class="survey-org">Jal Sewa Trust · Focal Point</div></div>
+        <span class="status-pill active">Active</span>
+      </div>
+      <div class="survey-stats">
+        <div class="sstat"><div class="sstat-val">42</div><div class="sstat-lab">Responses</div></div>
+        <div class="sstat"><div class="sstat-val">1,200</div><div class="sstat-lab">Affected</div></div>
+        <div class="sstat"><div class="sstat-val" style="color:var(--red)">Crit</div><div class="sstat-lab">Urgency</div></div>
+      </div>
+      <div class="tag-list"><span class="tag">Water</span><span class="tag">Sanitation</span><span class="tag">Borewell</span></div>
+    </div>
+    <div class="survey-card">
+      <div class="survey-header">
+        <div><div class="survey-title">School Dropout Mapping</div><div class="survey-org">Bright Future NGO · Shimlapuri</div></div>
+        <span class="status-pill pending">Processing</span>
+      </div>
+      <div class="survey-stats">
+        <div class="sstat"><div class="sstat-val">63</div><div class="sstat-lab">Responses</div></div>
+        <div class="sstat"><div class="sstat-val">340</div><div class="sstat-lab">Affected</div></div>
+        <div class="sstat"><div class="sstat-val" style="color:var(--amber)">High</div><div class="sstat-lab">Urgency</div></div>
+      </div>
+      <div class="tag-list"><span class="tag">Education</span><span class="tag">Children</span><span class="tag">Remedial</span></div>
+    </div>
+    <div class="survey-card">
+      <div class="survey-header">
+        <div><div class="survey-title">Elderly Care Needs Survey</div><div class="survey-org">Langar Seva Trust · Dugri</div></div>
+        <span class="status-pill done">Archived</span>
+      </div>
+      <div class="survey-stats">
+        <div class="sstat"><div class="sstat-val">55</div><div class="sstat-lab">Responses</div></div>
+        <div class="sstat"><div class="sstat-val">180</div><div class="sstat-lab">Affected</div></div>
+        <div class="sstat"><div class="sstat-val" style="color:var(--amber)">High</div><div class="sstat-lab">Urgency</div></div>
+      </div>
+      <div class="tag-list"><span class="tag">Food</span><span class="tag">Elderly</span><span class="tag">Nutrition</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VOLUNTEERS ===== -->
+<div class="page" id="page-volunteers">
+  <div class="dash-header">
+    <h1>Volunteer Registry</h1>
+    <p>Find, filter, and match volunteers to urgent community needs by skills, location, and availability</p>
+  </div>
+  <div class="vol-controls">
+    <div class="search-box"><input type="text" placeholder="Search by name, skill, or area..." oninput="filterVols(this.value)"></div>
+    <select class="filter-chip" style="padding:8px 14px;border-radius:20px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700" onchange="filterVols('')">
+      <option value="">All Areas</option><option>Sahnewal</option><option>Focal Point</option><option>Shimlapuri</option><option>Dugri</option><option>Gill Road</option>
+    </select>
+    <select class="filter-chip" style="padding:8px 14px;border-radius:20px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700">
+      <option>All Skills</option><option>Medical</option><option>Teaching</option><option>Engineering</option><option>Social Work</option>
+    </select>
+    <button class="btn btn-primary" onclick="showAddVol()">+ Add Volunteer</button>
+  </div>
+  <div class="vol-grid" id="volGrid">
+  </div>
+</div>
+
+<!-- ===== ANALYTICS ===== -->
+<div class="page" id="page-analytics">
+  <div class="dash-header">
+    <h1>Analytics & Insights</h1>
+    <p>Visual breakdown of community needs trends, coverage gaps, and impact metrics</p>
+  </div>
+  <div class="filter-row" id="filterRow">
+    <button class="filter-chip active" onclick="setFilter(this,'all')">All Time</button>
+    <button class="filter-chip" onclick="setFilter(this,'month')">This Month</button>
+    <button class="filter-chip" onclick="setFilter(this,'week')">This Week</button>
+    <button class="filter-chip" onclick="setFilter(this,'healthcare')">Healthcare</button>
+    <button class="filter-chip" onclick="setFilter(this,'education')">Education</button>
+    <button class="filter-chip" onclick="setFilter(this,'water')">Water</button>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="card-title" style="margin-bottom:1rem">Needs by Category</div>
+      <div class="chart-wrap" style="height:280px"><canvas id="catChart" role="img" aria-label="Bar chart of community needs by category">Healthcare 31, Education 22, Water 18, Food 16, Livelihood 9, Other 4.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="card-title" style="margin-bottom:1rem">Urgency Distribution</div>
+      <div class="chart-wrap" style="height:280px"><canvas id="urgChart" role="img" aria-label="Pie chart of urgency levels">Critical 14, High 28, Medium 32, Low 26.</canvas></div>
+    </div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="card-title" style="margin-bottom:1rem">Surveys Submitted Over Time</div>
+      <div class="chart-wrap" style="height:240px"><canvas id="trendChart" role="img" aria-label="Line chart showing survey submissions over 8 weeks">Weeks 1-8: 18,22,19,31,28,35,41,53.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="card-title" style="margin-bottom:1rem">Volunteer Coverage by Area</div>
+      <div class="chart-wrap" style="height:240px"><canvas id="covChart" role="img" aria-label="Horizontal bar chart of volunteer coverage by area">Sahnewal 42%, Focal Point 58%, Shimlapuri 71%, Dugri 85%, Gill Road 90%, Model Town 95%.</canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MATCH ENGINE ===== -->
+<div class="page" id="page-match">
+  <div class="dash-header">
+    <h1>Smart Match Engine</h1>
+    <p>AI-powered matching of volunteers to needs based on skills, proximity, availability, and impact score</p>
+  </div>
+  <div class="match-panel">
+    <div class="match-left">
+      <div class="card-title" style="margin-bottom:1.25rem">How the Engine Works</div>
+      <div class="match-step">
+        <div class="step-num">1</div>
+        <div class="step-text"><strong>Data Aggregation</strong> — Survey responses and field reports are ingested, deduplicated, and clustered by geography and need-type using frequency analysis.</div>
+      </div>
+      <div class="match-step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>Urgency Scoring</strong> — Each need is scored using: population affected × severity × time-sensitivity ÷ existing resources. Top scores surface as Critical.</div>
+      </div>
+      <div class="match-step">
+        <div class="step-num">3</div>
+        <div class="step-text"><strong>Volunteer Profiling</strong> — Each volunteer's skills, certifications, location, and past task history create a dynamic competency vector.</div>
+      </div>
+      <div class="match-step">
+        <div class="step-num">4</div>
+        <div class="step-text"><strong>Cosine Matching</strong> — Need vectors and volunteer vectors are compared. Proximity bonus, availability weight, and skill-match % combine into a final match score.</div>
+      </div>
+      <div class="match-step" style="margin-bottom:0">
+        <div class="step-num">5</div>
+        <div class="step-text"><strong>Auto-Notify</strong> — Top matches get notified instantly. Coordinators review and confirm. Deployment tracked end-to-end.</div>
+      </div>
+    </div>
+    <div class="match-right">
+      <div class="card-title" style="margin-bottom:1rem">Run a Match</div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Select Need</label>
+        <select id="matchNeed">
+          <option>Medical Camp — Diabetic Screening (Critical)</option>
+          <option>Clean Water Access — Borewell Repair (Critical)</option>
+          <option>Education Support — Remedial Classes (High)</option>
+          <option>Food Distribution — Elderly Families (High)</option>
+          <option>Women Skill Training — Tailoring (Medium)</option>
+        </select>
+      </div>
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group"><label>Max Distance (km)</label><input type="number" id="maxDist" value="10"></div>
+        <div class="form-group"><label>Min Match Score</label><input type="number" id="minScore" value="70"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-bottom:1rem" onclick="runMatch()">Run Smart Match ↗</button>
+      <div id="matchOutput" style="display:none">
+        <div class="match-result">
+          <div class="match-res-title">Top Matches Found</div>
+          <div id="matchPairs"></div>
+        </div>
+        <button class="btn btn-outline" style="width:100%;margin-top:10px" onclick="deployAll()">Deploy & Notify All ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Need summary cards -->
+  <div style="margin-top:2rem">
+    <div class="card-title" style="margin-bottom:1rem;font-size:17px">All Pending Needs — Sorted by Urgency Score</div>
+    <div id="allNeeds"></div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const VOLUNTEERS = [
+  {name:'Harpreet Kaur',area:'Sahnewal',skills:['Medical','First Aid','Community Health'],avail:true,score:94,color:'#1a472a',initials:'HK',matched:true},
+  {name:'Rajiv Sharma',area:'Focal Point',skills:['Engineering','Plumbing','Infrastructure'],avail:true,score:91,color:'#1565c0',initials:'RS',matched:true},
+  {name:'Amandeep Singh',area:'Shimlapuri',skills:['Teaching','Tutoring','Child Dev'],avail:true,score:88,color:'#5e35b1',initials:'AS',matched:false},
+  {name:'Gurpreet Kaur',area:'Dugri',skills:['Social Work','Elderly Care','Food Dist'],avail:true,score:86,color:'#b7600a',initials:'GK',matched:false},
+  {name:'Manpreet Bains',area:'Gill Road',skills:['Tailoring','Skill Training','Women'],avail:false,score:82,color:'#00695c',initials:'MB',matched:false},
+  {name:'Sandeep Verma',area:'Sahnewal',skills:['Medical','Nursing','Diabetes'],avail:true,score:89,color:'#c0392b',initials:'SV',matched:true},
+  {name:'Deepika Malhotra',area:'Focal Point',skills:['Engineering','Borewell','Water'],avail:true,score:87,color:'#00695c',initials:'DM',matched:false},
+  {name:'Ranjit Dhaliwal',area:'Shimlapuri',skills:['Teaching','Math','Science'],avail:false,score:80,color:'#5e35b1',initials:'RD',matched:false},
+  {name:'Sukhwinder Gill',area:'Model Town',skills:['Social Work','Coordination','Logistics'],avail:true,score:76,color:'#1565c0',initials:'SG',matched:false},
+];
+
+const NEEDS = [
+  {name:'Medical Camp — Diabetic Screening',area:'Sahnewal',cat:'Healthcare',urgency:'Critical',affected:620,score:97,icon:'🏥'},
+  {name:'Clean Water Access — Borewell Repair',area:'Focal Point',cat:'Water',urgency:'Critical',affected:1200,score:95,icon:'💧'},
+  {name:'Education Support — Remedial Classes',area:'Shimlapuri',cat:'Education',urgency:'High',affected:340,score:82,icon:'📚'},
+  {name:'Food Distribution — Elderly Families',area:'Dugri',cat:'Food',urgency:'High',affected:180,score:79,icon:'🍱'},
+  {name:'Women Skill Training — Tailoring',area:'Gill Road',cat:'Livelihood',urgency:'Medium',affected:95,score:63,icon:'👩‍💼'},
+  {name:'Street Lighting Infrastructure',area:'Sahnewal',cat:'Infrastructure',urgency:'Medium',affected:2000,score:60,icon:'💡'},
+  {name:'Mental Health Awareness Camp',area:'Shimlapuri',cat:'Healthcare',urgency:'Medium',affected:150,score:55,icon:'🧠'},
+];
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id==='analytics') initCharts();
+  if(id==='volunteers') renderVols();
+  if(id==='match') renderAllNeeds();
+}
+
+function renderVols(filter='') {
+  const grid = document.getElementById('volGrid');
+  const vols = VOLUNTEERS.filter(v=>!filter||v.name.toLowerCase().includes(filter)||v.skills.some(s=>s.toLowerCase().includes(filter))||v.area.toLowerCase().includes(filter));
+  grid.innerHTML = vols.map(v=>`
+    <div class="vol-card ${v.matched?'matched':''}">
+      <div class="vol-avatar" style="background:${v.color}">${v.initials}</div>
+      <div class="vol-name">${v.name}</div>
+      <div class="vol-loc">📍 ${v.area}</div>
+      <div class="skill-tags">${v.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
+      <div class="vol-footer">
+        <span style="font-size:12px;color:var(--ink3)"><span class="avail-dot ${v.avail?'yes':'busy'}"></span>${v.avail?'Available':'Busy'}</span>
+        <span class="match-score">⚡ ${v.score}% match</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterVols(val) { renderVols(val.toLowerCase()); }
+
+function runMatch() {
+  const need = document.getElementById('matchNeed').value;
+  const scores = [
+    {name:'Harpreet Kaur',s:94,bar:94},
+    {name:'Sandeep Verma',s:89,bar:89},
+    {name:'Gurpreet Kaur',s:76,bar:76},
+    {name:'Amandeep Singh',s:71,bar:71},
+  ];
+  document.getElementById('matchPairs').innerHTML = scores.map(m=>`
+    <div class="match-pair">
+      <div class="match-pair-name">${m.name}</div>
+      <div class="match-pair-bar"><div class="match-pair-fill" style="width:${m.bar}%"></div></div>
+      <div class="match-pair-score">${m.s}%</div>
+    </div>
+  `).join('');
+  document.getElementById('matchOutput').style.display='block';
+  showToast('4 volunteers matched successfully!');
+}
+
+function renderAllNeeds() {
+  const div = document.getElementById('allNeeds');
+  div.innerHTML = NEEDS.map(n=>`
+    <div class="need-item" style="padding:14px 16px;background:var(--surface);border-radius:10px;margin-bottom:10px;border:1px solid var(--border)">
+      <div class="need-icon ${n.urgency.toLowerCase()}">${n.icon}</div>
+      <div class="need-info">
+        <div class="need-name">${n.name}</div>
+        <div class="need-loc">${n.area} · ${n.cat} · ${n.affected.toLocaleString()} people</div>
+      </div>
+      <div class="need-right">
+        <span class="urgency-pill ${n.urgency.toLowerCase()}">${n.urgency}</span>
+        <span class="need-count" style="font-family:'Space Mono',monospace;font-size:13px;color:var(--accent);font-weight:700">Score: ${n.score}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+let chartsInit = false;
+function initCharts() {
+  if(chartsInit) return;
+  chartsInit = true;
+  new Chart(document.getElementById('catChart'),{
+    type:'bar',
+    data:{labels:['Healthcare','Education','Water','Food','Livelihood','Other'],
+    datasets:[{label:'Needs',data:[31,22,18,16,9,4],backgroundColor:['#c0392b','#1565c0','#00695c','#e67e22','#5e35b1','#888780'],borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.05)'}},x:{grid:{display:false}}}}
+  });
+  new Chart(document.getElementById('urgChart'),{
+    type:'doughnut',
+    data:{labels:['Critical','High','Medium','Low'],
+    datasets:[{data:[14,28,32,26],backgroundColor:['#c0392b','#e67e22','#1565c0','#1a472a'],borderWidth:0,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Syne'},padding:16,boxWidth:12,usePointStyle:true}}}}
+  });
+  new Chart(document.getElementById('trendChart'),{
+    type:'line',
+    data:{labels:['Wk1','Wk2','Wk3','Wk4','Wk5','Wk6','Wk7','Wk8'],
+    datasets:[{label:'Surveys',data:[18,22,19,31,28,35,41,53],borderColor:'#1a472a',backgroundColor:'rgba(26,71,42,.08)',fill:true,tension:0.4,pointBackgroundColor:'#1a472a',pointRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.05)'}},x:{grid:{display:false}}}}
+  });
+  new Chart(document.getElementById('covChart'),{
+    type:'bar',
+    data:{labels:['Sahnewal','Focal Point','Shimlapuri','Dugri','Gill Road','Model Town'],
+    datasets:[{label:'Coverage %',data:[42,58,71,85,90,95],backgroundColor:['#c0392b','#e67e22','#e67e22','#1a472a','#1a472a','#1a472a'],borderRadius:6}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,max:100,grid:{color:'rgba(0,0,0,.05)'}},y:{grid:{display:false}}}}
+  });
+}
+
+function setFilter(btn,type) {
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function submitSurvey() {
+  const org = document.getElementById('org').value;
+  const area = document.getElementById('area').value;
+  const cat = document.getElementById('needCat').value;
+  const urgency = document.getElementById('urgency').value;
+  if(!org){showToast('Please enter an organization name');return;}
+  const grid = document.getElementById('surveyGrid');
+  const card = document.createElement('div');
+  card.className = 'survey-card';
+  card.style.animation = 'fadeIn .4s ease';
+  const st = urgency==='Critical'?'active':urgency==='High'?'pending':'done';
+  const sc = urgency==='Critical'?'var(--red)':urgency==='High'?'var(--amber)':'var(--ink4)';
+  card.innerHTML = `<div class="survey-header"><div><div class="survey-title">${cat} Survey</div><div class="survey-org">${org} · ${area}</div></div><span class="status-pill ${st}">${urgency}</span></div><div class="survey-stats"><div class="sstat"><div class="sstat-val">1</div><div class="sstat-lab">Submissions</div></div><div class="sstat"><div class="sstat-val">${document.getElementById('affected').value||'?'}</div><div class="sstat-lab">Affected</div></div><div class="sstat"><div class="sstat-val" style="color:${sc}">${urgency.slice(0,4)}</div><div class="sstat-lab">Urgency</div></div></div><div class="tag-list"><span class="tag">${cat}</span><span class="tag">${area}</span></div>`;
+  grid.prepend(card);
+  clearForm();
+  showToast('Survey submitted & AI analysis started!');
+  const m = document.getElementById('m-surveys');
+  m.textContent = parseInt(m.textContent)+1;
+}
+
+function clearForm(){['org','affected','desc'].forEach(id=>document.getElementById(id).value='');}
+
+function handleUpload(input) {
+  if(input.files[0]) showToast(`File "${input.files[0].name}" uploaded — processing...`);
+}
+
+function deployAll() { showToast('All matched volunteers notified via SMS & app!'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+function showAddVol() { showToast('Volunteer registration form opening...'); }
+
+renderVols();
+document.getElementById('sdate').valueAsDate = new Date();
+
+setInterval(()=>{
+  const feed = document.getElementById('activity-feed');
+  const msgs = ['New survey from Mahila Shakti — 12 responses','Volunteer Amandeep Singh marked available','Focal Point water need updated — 1,200 affected','Auto-match triggered for Education needs'];
+  const colors = ['#4caf50','#5e35b1','#e67e22','#1565c0'];
+  const i = Math.floor(Math.random()*msgs.length);
+  const item = document.createElement('div');
+  item.className='activity-item';
+  item.style.opacity='0';item.style.transition='opacity .5s';
+  item.innerHTML=`<span class="act-dot" style="background:${colors[i]}"></span><div><div class="act-text">${msgs[i]}</div><div class="act-time">Just now · Live update</div></div>`;
+  feed.prepend(item);
+  if(feed.children.length>8)feed.lastChild.remove();
+  setTimeout(()=>item.style.opacity='1',50);
+},8000);
+</script>
